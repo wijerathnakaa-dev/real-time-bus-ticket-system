@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/constants/app_constants.dart';
-import '../../core/notifications/push_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/ticket_model.dart';
 import '../tickets/ticket_service.dart';
@@ -49,7 +48,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _done(TicketModel t) {
     _watch?.cancel();
-    PushService.followBus(t.busId); // "bus approaching" pushes for this trip
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => TicketConfirmationScreen(ticket: t)));
   }
 

@@ -4,7 +4,7 @@
 **Sprint:** Sprint 1 — Design & Setup  
 **Jira Issue:** [RTBT-7] Collect and document project requirements  
 **Target Platform:** Android (Flutter)  
-**Backend:** Firebase Authentication & Cloud Firestore  
+**Backend:** Go (Gin) REST API, WebSocket and MySQL 8  
 
 ---
 
@@ -51,7 +51,7 @@ The Real-Time Bus Ticket Issuing and Seat Availability System is a mobile applic
 - **NFR-02 (Performance & Responsiveness):** Screen transitions and seat map rendering shall complete in under 1.5 seconds on mid-range Android devices (Android 8.0 Oreo and above).
 - **NFR-03 (Feedback & Loading States):** Every screen making network or database requests must display clear loading indicators (spinners or skeleton loaders) and user-friendly error banners. The app must never crash on network failure or permission denial.
 - **NFR-04 (Security & Secrets Management):** No API keys, credentials, or private configuration values shall be hardcoded in source control. All sensitive keys must reside in environment configurations ignored by `.gitignore`.
-- **NFR-05 (Data Integrity):** Cloud Firestore security rules shall restrict database modifications:
+- **NFR-05 (Data Integrity):** The backend shall enforce access rules that restrict database modifications:
   - Passengers can only read bus/seat data and create tickets under their own `userId`.
   - Conductors can update seat availability and issue on-board tickets.
 - **NFR-06 (Maintainability & Code Cleanliness):** Codebase must follow standard Flutter clean architecture (`screens`, `widgets`, `services`, `models`, `utils`) with comments explaining rationale for university student collaboration.
