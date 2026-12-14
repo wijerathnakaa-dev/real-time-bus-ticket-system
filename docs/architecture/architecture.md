@@ -11,15 +11,15 @@ We implement a **Clean Layered Architecture with Provider / ChangeNotifier**, de
 
 ```text
 lib/
-├── main.dart                  # App entry point, Firebase init & route switcher
-├── models/                    # Data transfer models (deserialized from Firestore)
+├── main.dart                  # App entry point & route switcher
+├── models/                    # Data transfer models (deserialized from API JSON)
 │   ├── user_model.dart
 │   ├── bus_model.dart
 │   ├── route_model.dart
 │   ├── seat_model.dart
 │   └── ticket_model.dart
-├── services/                  # Business logic & Firebase communications
-│   ├── auth_service.dart      # Firebase Auth login, register, role lookup
+├── services/                  # Business logic & Go API communications
+│   ├── auth_service.dart      # Login, register, role lookup via Go API
 │   ├── bus_service.dart       # Bus queries, seat listeners, number plate lookup
 │   ├── ticket_service.dart    # Transactional booking & seat reservation
 │   └── location_service.dart  # Geolocation & GPS telemetry
@@ -45,9 +45,9 @@ lib/
         │  (Calls action e.g. bookSeat())
         ▼
 [Service Layer (TicketService)]
-        │  (Executes atomic Firestore Transaction)
+        │  (Calls Go API; API runs an atomic MySQL transaction)
         ▼
-[Cloud Firestore / Auth API]
+[Go API (REST / WebSocket)]
         │  (Streams update snapshots)
         ▼
 [SeatGridWidget / Screens] (Rebuilds automatically)
@@ -70,8 +70,8 @@ This checklist can be submitted to your university supervisor for formal Sprint 
 - [x] **Fail-Safe UI:** Mandatory loading indicators and friendly error handling designed for every screen.
 
 ### C. Database & Security Architecture
-- [x] **Concurrency & Race Condition Safety:** Firestore atomic transaction (`runTransaction`) defined to prevent double-booking identical seats.
-- [x] **Data Isolation:** `seats` modeled as a subcollection under `buses/{busId}` to prevent costly whole-fleet queries.
+- [x] **Concurrency & Race Condition Safety:** Atomic database transaction defined to prevent double-booking identical seats.
+- [x] **Data Isolation:** `seats` modeled per bus (keyed by `bus_id`) to prevent costly whole-fleet queries.
 - [x] **Security by Design:** Role-based access documented; credentials and configuration files excluded via [`.gitignore`](../.gitignore).
 
 ### D. Team Collaboration & Scrum Governance

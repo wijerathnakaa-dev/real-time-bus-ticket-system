@@ -241,7 +241,7 @@ func RegisterRoutes(rg *gin.RouterGroup, d *app.Deps) {
 		c.JSON(http.StatusOK, b)
 	})
 
-	// Bus photo upload (stored locally under ./uploads; Firebase Storage URLs can also be set via PUT photo_url).
+	// Bus photo upload (stored locally under ./uploads).
 	rg.POST("/:id/photo", d.Auth(app.RoleConductor, app.RoleAdmin), func(c *gin.Context) {
 		id := c.Param("id")
 		if !d.CanOperateBus(c, id) {

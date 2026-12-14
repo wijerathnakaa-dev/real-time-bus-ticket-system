@@ -6,12 +6,6 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase config: download google-services.json from the Firebase console into this folder
-// (android/app/). The plugin is only applied once the file exists, so the app still builds without it.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 val mapsApiKey: String = Properties().let { props ->
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { props.load(it) }

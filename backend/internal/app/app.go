@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"real-time-bus-backend/internal/config"
-	"real-time-bus-backend/internal/realtime"
 	"real-time-bus-backend/internal/sockets"
 
 	"github.com/gin-gonic/gin"
@@ -29,7 +28,6 @@ type Deps struct {
 	DB  *sql.DB
 	Hub *sockets.Hub
 	Cfg *config.Config
-	RT  *realtime.Firebase // nil when Firebase is not configured
 }
 
 // ---------- IDs and responses ----------
@@ -177,27 +175,12 @@ func (d *Deps) SeatMap(q interface {
 	return seats, rows.Err()
 }
 
-// PublishSeatChange pushes one seat change over WebSocket and mirrors the bus's
-// whole seat map to Firebase RTDB. Call it only after the DB transaction commits.
+// PublishSeatChange pushes one seat change over WebSocket. Call it only after the
+// DB transaction commits.
 func (d *Deps) PublishSeatChange(event, busID, seatNumber, status string, extra gin.H) {
 	msg := gin.H{"type": event, "bus_id": busID, "seat_number": seatNumber, "status": status, "at": time.Now()}
 	for k, v := range extra {
 		msg[k] = v
 	}
 	d.Hub.BroadcastBus(busID, msg)
-
-	if d.RT != nil {
-		if seats, err := d.SeatMap(d.DB, busID); err == nil {
-			free := 0
-			m := map[string]string{}
-			for _, s := range seats {
-				m[s.SeatNumber] = s.Status
-				if s.Status == "available" {
-					free++
-				}
-			}
-			d.RT.Set("buses/"+busID+"/seats", m)
-			d.RT.Set("buses/"+busID+"/available_seats", free)
-		}
-	}
 }

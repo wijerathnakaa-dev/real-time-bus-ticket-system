@@ -94,10 +94,6 @@ func RegisterRoutes(buses *gin.RouterGroup, d *app.Deps) {
 		msg := gin.H{"type": "bus_location", "bus_id": busID, "latitude": req.Latitude, "longitude": req.Longitude,
 			"speed_kmh": req.SpeedKmh, "next_stop_id": eta.NextStopID, "stops": eta.Stops, "at": time.Now()}
 		d.Hub.BroadcastBus(busID, msg)
-		if d.RT != nil {
-			d.RT.Set("buses/"+busID+"/location", gin.H{"latitude": req.Latitude, "longitude": req.Longitude, "speed_kmh": req.SpeedKmh, "updated_at": time.Now().Unix()})
-			d.RT.Set("buses/"+busID+"/eta", eta.Stops)
-		}
 		notifyApproaching(d, eta)
 		c.JSON(http.StatusOK, eta)
 	})
@@ -140,9 +136,6 @@ func RegisterRoutes(buses *gin.RouterGroup, d *app.Deps) {
 		}
 		eta, _ := ComputeETA(d.DB, busID)
 		d.Hub.BroadcastBus(busID, gin.H{"type": "stop_" + req.EventType, "bus_id": busID, "stop_id": req.StopID, "stops": eta.Stops, "at": time.Now()})
-		if d.RT != nil {
-			d.RT.Set("buses/"+busID+"/eta", eta.Stops)
-		}
 		c.JSON(http.StatusCreated, eta)
 	})
 
@@ -389,9 +382,6 @@ func notifyApproaching(d *app.Deps, eta *ETAResponse) {
 		title := fmt.Sprintf("Bus %s is almost at %s", plate, s.StopName)
 		body := fmt.Sprintf("Arriving in about %.0f min", math.Max(1, *s.ETAMinutes))
 		d.Hub.BroadcastBus(eta.BusID, gin.H{"type": "bus_approaching", "bus_id": eta.BusID, "stop_id": s.StopID, "stop_name": s.StopName, "eta_minutes": s.ETAMinutes, "title": title, "body": body})
-		if d.RT != nil {
-			d.RT.NotifyTopic("bus_"+eta.BusID, title, body, map[string]string{"bus_id": eta.BusID, "stop_id": s.StopID})
-		}
 	}
 }
 
