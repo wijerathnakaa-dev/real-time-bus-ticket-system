@@ -16,7 +16,6 @@ import (
 	"real-time-bus-backend/internal/modules/seats"
 	"real-time-bus-backend/internal/modules/tickets"
 	"real-time-bus-backend/internal/modules/tracking"
-	"real-time-bus-backend/internal/realtime"
 	"real-time-bus-backend/internal/seed"
 	"real-time-bus-backend/internal/sockets"
 
@@ -44,7 +43,7 @@ func main() {
 	hub := sockets.NewHub()
 	go hub.Run()
 
-	d := &app.Deps{DB: db, Hub: hub, Cfg: cfg, RT: realtime.New(cfg.FirebaseCredentialsFile, cfg.FirebaseDatabaseURL)}
+	d := &app.Deps{DB: db, Hub: hub, Cfg: cfg}
 	go tickets.ExpirePendingPayments(d, 15*time.Minute)
 
 	router := gin.Default()
@@ -70,7 +69,6 @@ func main() {
 			"service":  "Real-Time Bus System (Go Backend)",
 			"engine":   "Golang + Gin + MySQL",
 			"database": dbStatus,
-			"firebase": d.RT != nil,
 			"payhere":  cfg.PayHereEnabled(),
 		})
 	})

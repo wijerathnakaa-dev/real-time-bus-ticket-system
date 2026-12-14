@@ -1,6 +1,6 @@
 -- Real-Time Bus Ticket Issuing and Seat Availability System
 -- Persistent relational schema (MySQL 8.0+, InnoDB, utf8mb4)
--- Live seat/position fan-out lives in Firebase Realtime Database; this is the system of record.
+-- Live seat/position fan-out is served over WebSocket; this is the system of record.
 
 
 -- 1. Users (passenger | conductor | admin)

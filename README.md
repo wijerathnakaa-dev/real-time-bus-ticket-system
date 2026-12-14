@@ -1,18 +1,17 @@
 # Real-Time Bus Ticket Issuing and Seat Availability System (CityBus Go)
 
 EC5406 Software Project. One Flutter app with **Passenger**, **Conductor** and **Admin** modes, an
-**Admin Web Dashboard**, and a **Go** backend on **MySQL** with live updates over **WebSocket** and a
-**Firebase Realtime Database** mirror — for long-distance expressway routes with fixed stops.
+**Admin Web Dashboard**, and a **Go** backend on **MySQL** with live updates over **WebSocket**, for long-distance expressway routes with fixed stops.
 
 ```
 Flutter app (passenger / conductor / admin)  ─┐            ┌─ MySQL 8 (system of record)
-Admin web dashboard (React)                   ─┼─ Go API ───┼─ Firebase RTDB mirror + FCM push (optional)
+Admin web dashboard (React)                   ─┼─ Go API ───┼
 Conductor phone GPS                           ─┘  REST + WS └─ PayHere (sandbox / live, optional)
 ```
 
 | Folder | What it is |
 |---|---|
-| `backend/` | Go (Gin) REST API + WebSocket hub, ETA engine, PayHere, Firebase mirror |
+| `backend/` | Go (Gin) REST API + WebSocket hub, ETA engine, PayHere |
 | `mobile_app/` | Flutter app (Android; also builds for web) |
 | `admin_web/` | Admin Web Dashboard (React + Vite) |
 | `database/schema.sql` | MySQL schema (applied automatically by the backend) |
@@ -66,7 +65,6 @@ Change these or set `SEED_DEMO_DATA=false` before any real deployment..
 
 | Integration | How to turn it on | Without it ||
 |---|---|---|
-| Firebase RTDB + FCM push | Put the service-account JSON at `backend/firebase-service-account.json`, set `FIREBASE_DATABASE_URL`; put `google-services.json` in `mobile_app/android/app/` | Live data still flows over WebSocket; no push notifications |
 | PayHere | Set `PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET` (and `PAYHERE_SANDBOX=true`) in `backend/.env`; `PUBLIC_BASE_URL` must be reachable by PayHere for the notify callback | Clearly-labelled simulated payment |
 | Google Maps (app) | `MAPS_API_KEY=...` in `mobile_app/android/local.properties`, run with `--dart-define=MAPS_ENABLED=true` | Stop-timeline progress view |
 | Google Maps (admin web) | `VITE_GOOGLE_MAPS_KEY=...` in `admin_web/.env` | Schematic live map |

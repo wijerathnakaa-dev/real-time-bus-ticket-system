@@ -1,6 +1,6 @@
 """
 Sprint 2 Test Runner & Verification Suite
-Verifies data models, role-based authorization, Firestore security rules logic,
+Verifies data models, role-based authorization, security rules logic,
 concurrency/transaction logic, and GPS calculation without requiring external device drivers.
 """
 
